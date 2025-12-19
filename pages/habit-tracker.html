@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Zen+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --pink-main:#f2a1b3;
+  --pink-soft:#f7c7d2;
+  --pink-bg:#fff5f8;
+  --glass:rgba(255,255,255,.8);
+  --text-dark:#3b2b30;
+  --text-soft:#8f6f78;
+  --radius:22px;
+  --border-soft:#f1b6c6;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:24px;
+  font-family:"Zen Serif",serif;
+  background:
+    radial-gradient(circle at top, #ffeaf0, transparent 60%),
+    linear-gradient(135deg,#fff7f9,#ffeef3);
+  color:var(--text-dark);
+}
+
+.header{
+  text-align:center;
+  margin-bottom:28px;
+}
+.header h1{
+  margin:0;
+  font-size:34px;
+}
+.header p{
+  margin-top:8px;
+  font-size:14px;
+  color:var(--text-soft);
+}
+
+.filters{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  margin-bottom:24px;
+}
+.filters button{
+  padding:10px 18px;
+  border:none;
+  border-radius:999px;
+  background:#fde7ee;
+  color:var(--text-soft);
+  cursor:pointer;
+}
+.filters button.active{
+  background:linear-gradient(135deg,var(--pink-main),var(--pink-soft));
+  color:#fff;
+}
+
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  border-radius:var(--radius);
+  padding:22px;
+  margin-bottom:22px;
+  box-shadow:0 14px 36px rgba(0,0,0,.08);
+}
+
+.habit-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.habit-title{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:600;
+}
+.habit-title span{font-size:24px}
+.remove{
+  background:none;
+  border:none;
+  font-size:22px;
+  color:#e57c9b;
+  cursor:pointer;
+}
+
+.calendar{
+  margin-top:16px;
+  display:grid;
+  grid-template-columns:repeat(15,1fr);
+  gap:6px;
+}
+.day{
+  position:relative;
+  padding-bottom:100%;
+  border-radius:8px;
+  background:#fff;
+  border:1.5px solid var(--border-soft);
+  cursor:pointer;
+  transition:.2s;
+}
+.day:hover{
+  background:#fde7ee;
+  transform:scale(1.08);
+}
+.day.active{
+  background:linear-gradient(135deg,var(--pink-main),var(--pink-soft));
+  border-color:#e78aa6;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,255,255,.7),
+    0 4px 10px rgba(242,161,179,.35);
+}
+.day.active::after{
+  content:"✓";
+  color:white;
+  font-size:12px;
+  font-weight:bold;
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.add-card{
+  margin-top:30px;
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  border-radius:var(--radius);
+  padding:22px;
+  box-shadow:0 14px 36px rgba(0,0,0,.08);
+}
+
+.add-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:18px;
+}
+.add-header h3{
+  margin:0;
+  font-size:18px;
+}
+.add-icon{
+  font-size:22px;
+  color:#7c5bd6;
+}
+
+.add-form{
+  display:grid;
+  grid-template-columns: 2.2fr 0.8fr 1.3fr auto;
+  gap:12px;
+}
+
+.add-form input,
+.add-form select{
+  padding:14px 16px;
+  border-radius:14px;
+  border:1.6px solid var(--border-soft);
+  background:#fff;
+  font-size:14px;
+  color:var(--text-dark);
+  box-shadow:0 4px 10px rgba(0,0,0,.04);
+  transition:.25s;
+}
+
+.add-form input::placeholder{
+  color:#b89aa4;
+}
+
+.add-form input:focus,
+.add-form select:focus{
+  outline:none;
+  border-color:var(--pink-main);
+  box-shadow:
+    0 0 0 3px rgba(242,161,179,.25),
+    0 6px 14px rgba(242,161,179,.25);
+}
+
+.emoji-wrap{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  border-radius:14px;
+  border:1.6px solid var(--border-soft);
+  box-shadow:0 4px 10px rgba(0,0,0,.04);
+  cursor:pointer;
+}
+.emoji-wrap input{
+  border:none;
+  background:transparent;
+  font-size:18px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.btn-primary{
+  padding:14px 22px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--pink-main),var(--pink-soft));
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.reset{
+  margin-top:14px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:14px;
+  background:#fde7ee;
+  color:var(--text-soft);
+  cursor:pointer;
+}
+
+#emojiPicker{
+  position:fixed;
+  bottom:28px;
+  left:50%;
+  transform:translateX(-50%) scale(0);
+  background:#fff;
+  padding:16px;
+  border-radius:18px;
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  gap:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.12);
+  transition:.25s;
+}
+#emojiPicker span{
+  font-size:22px;
+  cursor:pointer;
+  text-align:center;
+}
+
+@media(max-width:768px){
+  .add-form{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1>🌸 Habit Tracker</h1>
+  <p>Bangun kebiasaan kecil dengan konsisten</p>
+</div>
+
+<div class="filters">
+  <button class="active" onclick="setFilter('all',event)">All</button>
+  <button onclick="setFilter('health',event)">Health</button>
+  <button onclick="setFilter('study',event)">Study</button>
+  <button onclick="setFilter('work',event)">Work</button>
+  <button onclick="setFilter('selfcare',event)">Self Care</button>
+</div>
+
+<div id="habitList"></div>
+
+<div class="add-card">
+  <div class="add-header">
+    <span class="add-icon">＋</span>
+    <h3>Tambah Habit</h3>
+  </div>
+
+  <div class="add-form">
+    <input id="nameInput" placeholder="Nama kebiasaan">
+
+    <div class="emoji-wrap" onclick="openEmoji()">
+      <input id="emojiInput" placeholder="🌸" readonly>
+    </div>
+
+    <select id="catInput">
+      <option value="health">Health</option>
+      <option value="study">Study</option>
+      <option value="work">Work</option>
+      <option value="selfcare">Self Care</option>
+    </select>
+
+    <button class="btn-primary" onclick="addHabit()">Tambah</button>
+  </div>
+
+  <button class="reset" onclick="resetAll()">Reset Semua</button>
+</div>
+
+<div id="emojiPicker"></div>
+
+<script>
+const KEY="habit_tracker_final_ui";
+const EMOJIS=["⭐","🔥","💪","📚","🧘","🏃","❤️","🌸","🎀","☀️","✨"];
+let habits=JSON.parse(localStorage.getItem(KEY)||"[]");
+let filter="all";
+
+function save(){localStorage.setItem(KEY,JSON.stringify(habits))}
+
+function last30(){
+  let a=[],n=new Date();
+  for(let i=29;i>=0;i--){
+    let d=new Date();
+    d.setDate(n.getDate()-i);
+    a.push(d.toISOString().slice(0,10));
+  }
+  return a;
+}
+
+function addHabit(){
+  if(!nameInput.value.trim()) return alert("Nama wajib diisi");
+  habits.push({name:nameInput.value,emoji:emojiInput.value||"🌸",cat:catInput.value,done:[]});
+  nameInput.value=""; emojiInput.value="";
+  save(); render();
+}
+
+function toggle(i,d){
+  let h=habits[i];
+  let x=h.done.indexOf(d);
+  x==-1?h.done.push(d):h.done.splice(x,1);
+  save(); render();
+}
+
+function setFilter(c,e){
+  filter=c;
+  document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+  e.target.classList.add("active");
+  render();
+}
+
+function render(){
+  habitList.innerHTML="";
+  habits.forEach((h,i)=>{
+    if(filter!="all"&&h.cat!=filter)return;
+    let card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`
+      <div class="habit-head">
+        <div class="habit-title">
+          <span>${h.emoji}</span>${h.name}
+        </div>
+        <button class="remove" onclick="habits.splice(${i},1);save();render()">×</button>
+      </div>
+    `;
+    let cal=document.createElement("div");
+    cal.className="calendar";
+    last30().forEach(d=>{
+      let b=document.createElement("div");
+      b.className="day"+(h.done.includes(d)?" active":"");
+      b.onclick=()=>toggle(i,d);
+      cal.appendChild(b);
+    });
+    card.appendChild(cal);
+    habitList.appendChild(card);
+  });
+}
+
+function resetAll(){
+  if(!confirm("Reset semua progress?"))return;
+  habits.forEach(h=>h.done=[]);
+  save(); render();
+}
+
+function openEmoji(){
+  emojiPicker.innerHTML="";
+  EMOJIS.forEach(e=>{
+    let s=document.createElement("span");
+    s.textContent=e;
+    s.onclick=()=>{
+      emojiInput.value=e;
+      emojiPicker.style.transform="translateX(-50%) scale(0)";
+    };
+    emojiPicker.appendChild(s);
+  });
+  emojiPicker.style.transform="translateX(-50%) scale(1)";
+}
+
+window.onclick=e=>{
+  if(!emojiPicker.contains(e.target)&&e.target!=emojiInput){
+    emojiPicker.style.transform="translateX(-50%) scale(0)";
+  }
+};
+
+render();
+</script>
+
+</body>
+</html>

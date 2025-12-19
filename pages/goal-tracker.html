@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goal Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* =====================
+   COLOR SYSTEM (BOLD)
+===================== */
+:root{
+  --primary:#4f46e5;   /* Indigo bold */
+  --accent:#ec4899;    /* Pink strong */
+
+  --bg:#f1f5f9;
+  --card:#ffffff;
+
+  --text:#020617;
+  --muted:#475569;
+
+  --radius:22px;
+}
+
+*{box-sizing:border-box}
+
+/* =====================
+   BASE
+===================== */
+body{
+  margin:0;
+  font-family:Inter,sans-serif;
+  background:
+    radial-gradient(800px 400px at 0% 0%, #e0e7ff, transparent),
+    radial-gradient(600px 400px at 100% 10%, #fce7f3, transparent),
+    var(--bg);
+  padding:28px;
+  color:var(--text);
+}
+
+.wrap{
+  max-width:920px;
+  margin:auto;
+}
+
+/* =====================
+   HEADER
+===================== */
+header{
+  margin-bottom:26px;
+}
+
+h1{
+  font-size:36px;
+  margin:0;
+  color:var(--primary);
+}
+
+header p{
+  margin-top:6px;
+  font-size:15px;
+  color:var(--muted);
+}
+
+/* =====================
+   CARD
+===================== */
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:26px;
+  box-shadow:
+    0 20px 40px rgba(79,70,229,.18);
+}
+
+/* =====================
+   PROGRESS
+===================== */
+.progress-wrap{
+  height:16px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.progress{
+  height:100%;
+  width:0%;
+  background:linear-gradient(
+    90deg,
+    #4f46e5,
+    #6366f1,
+    #ec4899
+  );
+  box-shadow:
+    0 0 18px rgba(79,70,229,.8);
+  transition:.4s ease;
+}
+
+.progress-info{
+  display:flex;
+  justify-content:space-between;
+  margin:14px 0 24px;
+  font-size:14px;
+  font-weight:500;
+  color:var(--muted);
+}
+
+/* =====================
+   GOALS
+===================== */
+.goal{
+  background:#f8fafc;
+  border-left:6px solid var(--primary);
+  border-radius:16px;
+  padding:14px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+  transition:.25s ease;
+}
+
+.goal:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 24px rgba(0,0,0,.08);
+}
+
+.goal.done{
+  opacity:.6;
+  border-left-color:#22c55e;
+  text-decoration:line-through;
+}
+
+.goal label{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex:1;
+}
+
+.goal input{
+  width:18px;
+  height:18px;
+  accent-color:var(--primary);
+}
+
+/* =====================
+   CATEGORY
+===================== */
+.cat{
+  font-size:12px;
+  padding:6px 12px;
+  border-radius:999px;
+  font-weight:600;
+}
+
+.cat.belajar{
+  background:#e0e7ff;
+  color:#3730a3;
+}
+
+.cat.kerja{
+  background:#cffafe;
+  color:#155e75;
+}
+
+.cat.kesehatan{
+  background:#dcfce7;
+  color:#166534;
+}
+
+.cat.pribadi{
+  background:#ffedd5;
+  color:#9a3412;
+}
+
+/* =====================
+   EMPTY
+===================== */
+.empty{
+  text-align:center;
+  padding:52px 0;
+  color:var(--muted);
+  font-size:15px;
+}
+
+.empty span{
+  font-size:36px;
+  display:block;
+  margin-bottom:10px;
+}
+
+/* =====================
+   ADD
+===================== */
+.add{
+  display:flex;
+  gap:10px;
+  margin-top:24px;
+}
+
+.add input,
+.add select{
+  flex:1;
+  padding:14px 16px;
+  border-radius:14px;
+  border:2px solid #e5e7eb;
+  font-size:14px;
+}
+
+.add input:focus,
+.add select:focus{
+  outline:none;
+  border-color:var(--primary);
+}
+
+/* =====================
+   BUTTON
+===================== */
+button{
+  background:linear-gradient(
+    135deg,
+    #4f46e5,
+    #ec4899
+  );
+  border:none;
+  padding:14px 26px;
+  border-radius:14px;
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:
+    0 12px 28px rgba(79,70,229,.6);
+  transition:.25s ease;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:
+    0 16px 36px rgba(79,70,229,.8);
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+  <h1>🎯 Goal Tracker</h1>
+  <p>Fokus hari ini. Konsisten setiap hari.</p>
+</header>
+
+<div class="card">
+
+  <div class="progress-wrap">
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="progress-info">
+    <span id="progressText">0% selesai</span>
+    <span id="badge"></span>
+  </div>
+
+  <div id="goals"></div>
+
+  <div class="add">
+    <input id="goalInput" placeholder="Apa goal terpenting hari ini?">
+    <select id="cat">
+      <option value="belajar">Belajar</option>
+      <option value="kerja">Kerja</option>
+      <option value="kesehatan">Kesehatan</option>
+      <option value="pribadi">Pribadi</option>
+    </select>
+    <button onclick="addGoal()">Tambah</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+const goalsEl = document.getElementById('goals');
+let goals = JSON.parse(localStorage.getItem('goals') || '[]');
+
+const save = () =>
+  localStorage.setItem('goals', JSON.stringify(goals));
+
+function render(){
+  goalsEl.innerHTML = '';
+
+  if(!goals.length){
+    goalsEl.innerHTML = `
+      <div class="empty">
+        <span>✨</span>
+        Belum ada goal.<br>
+        Tambahkan satu sekarang.
+      </div>`;
+  }
+
+  goals.forEach(g=>{
+    const d = document.createElement('div');
+    d.className = 'goal' + (g.done ? ' done' : '');
+    d.innerHTML = `
+      <label>
+        <input type="checkbox" ${g.done ? 'checked' : ''}>
+        <span contenteditable>${g.text}</span>
+      </label>
+      <span class="cat ${g.cat}">${g.cat}</span>
+    `;
+    d.querySelector('input').onchange = e=>{
+      g.done = e.target.checked;
+      save(); render();
+    };
+    d.querySelector('[contenteditable]').oninput = e=>{
+      g.text = e.target.innerText;
+      save();
+    };
+    goalsEl.appendChild(d);
+  });
+
+  update();
+}
+
+function addGoal(){
+  if(!goalInput.value.trim()) return;
+  goals.push({
+    text: goalInput.value,
+    done: false,
+    cat: cat.value
+  });
+  goalInput.value = '';
+  save(); render();
+}
+
+function update(){
+  const total = goals.length;
+  const done = goals.filter(g=>g.done).length;
+  const percent = total ? Math.round(done / total * 100) : 0;
+
+  progress.style.width = percent + '%';
+  progressText.innerText = `${percent}% selesai`;
+
+  badge.innerText =
+    percent === 100 ? '🏆 Semua tercapai!' :
+    percent >= 70 ? '🔥 Tinggal sedikit lagi' :
+    percent >= 30 ? '🚀 Progress mantap' : '';
+}
+
+render();
+</script>
+
+</body>
+</html>
